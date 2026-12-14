@@ -9,7 +9,8 @@ import { StackGraphFallback } from "@/components/three/scene-fallbacks";
 import { DefaultSceneLights, SceneCanvas } from "@/components/three/scene-canvas";
 import type { Vector3Tuple } from "@/components/three/types";
 import { WebGLGuard } from "@/components/three/webgl-guard";
-import type { StackCluster } from "@/content/portfolio";
+
+type StackCluster = { id: string; label: string; items: string[] };
 
 type TechGraphSceneProps = {
   clusters: StackCluster[];

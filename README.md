@@ -1,22 +1,25 @@
 # Maxim Simakoff Portfolio
 
-Engineering portfolio and résumé for Maxim Simakoff. The homepage features an interactive model of a vintage workstation, selected projects, and recent experience drawn from his LinkedIn profile.
+Maxim Simakoff’s interactive portfolio and printable résumé. The Live Systems homepage illustrates each project as three layers of circuitry. It uses local project descriptions and simulated signal paths. No connections to the featured systems are required.
 
 ## Stack
 
 - Next.js App Router
 - React 19
 - TypeScript
-- Tailwind CSS
-- Three.js
+- CSS Modules and Tailwind CSS
+- Three.js, WebGL 2, SVG and a Canvas 2D fallback
 - ESLint
 
 ## Features
 
-- The workstation animates automatically. Drag or use the arrow keys to rotate it. Home resets the view. Explode slides its components apart in stages, and Assemble reverses the sequence from the current position.
-- A locally rendered poster appears while the model loads and on devices without WebGL 2. With reduced motion enabled, the idle camera stays still while the CRT and activity lights keep running.
-- Selected work opens with all six projects, grouped into professional projects and hackathon or coursework projects. Each illustration runs a local interactive demo. Click or tap the artwork, or focus it and press Enter or Space, to advance it manually. Select a project title for details and public links.
-- Contact environment variables override the public location and profile links. Email and phone appear when configured.
+- Drag to rotate the circuit stack through 360°. With the model focused, use the arrow keys to rotate and Home to return to the original angle.
+- Select a board or its label for a close-up and a description. Press Escape to return to the stack.
+- Use the controls beside the project name to assemble or separate the boards, reset the view, or open the full-window inspector. Scroll, pinch, or use the zoom buttons inside the inspector.
+- Use the model controls or the left and right arrow keys while focused on them to switch projects. Select the project name to open its details.
+- Rendering pauses offscreen and behind project details. Reduced motion disables automatic animation. Without WebGL 2, a lighter diagram retains drag, layer descriptions and project navigation.
+- The gallery, interactive technology diagram, experience, and résumé share one content module.
+- Each project detail includes an interactive example with sample data. Use the demo control to cycle through its states.
 
 ## Requirements
 
@@ -35,28 +38,9 @@ npm ci
 
 For a looser local install, `npm install` also works.
 
-## Environment
+## Public profile
 
-Copy the example file and fill in any private contact values you want rendered:
-
-```bash
-cp .env.example .env.local
-```
-
-Supported variables:
-
-```bash
-PORTFOLIO_LOCATION=
-PORTFOLIO_EMAIL=
-PORTFOLIO_PHONE=
-PORTFOLIO_PHONE_HREF=
-PORTFOLIO_LINKEDIN_LABEL=
-PORTFOLIO_LINKEDIN_URL=
-PORTFOLIO_GITHUB_LABEL=
-PORTFOLIO_GITHUB_URL=
-```
-
-`.env.local` is ignored by git. Keep real contact values in local or deployment environment variables.
+The homepage and résumé share the published profile in `src/content/portfolio.ts`. Both pages use the LinkedIn and GitHub links from that file. The Live Systems views require no private contact configuration and do not display phone or email values from `.env.local`.
 
 ## Development
 
@@ -73,31 +57,31 @@ npm run lint
 npm run build
 ```
 
-The production preview can be checked locally with:
+After building, start a local preview on the loopback interface.
 
 ```bash
-npm run start -- -p 3001
+npm run start -- --hostname 127.0.0.1 --port 3000
 ```
 
 ## Content
 
-Primary editable content lives in:
+Edit the profile, experience, projects, layer descriptions, and skills in `src/content/portfolio.ts`. Each project has three layers, ordered from top to bottom.
 
-- `src/content/career.ts`
+The homepage and résumé are in `app/page.tsx` and `app/resume/page.tsx`. The interactive model lives in `src/components/home/`.
 
-Main rendered surfaces:
+- `hero.tsx` displays the introduction and opens the shared project dialog.
+- `model-explorer.tsx` handles the model controls and shares one canvas with the inspector.
+- `circuit-layout.ts` defines component placement and trace geometry.
+- `circuit-world.ts` handles camera motion, picking, animation and the render loop.
+- `circuit-substrate.ts` and `circuit-parts.ts` build the boards and components.
+- `circuit-studio.ts` creates lighting and standoffs. `circuit-signals.ts` animates signals along the traces.
+- `live-diagram.ts` and `circuit-renderer.ts` provide the Canvas 2D fallback.
 
-- `app/page.tsx`
-- `app/resume/page.tsx`
-- `src/components/work-gallery.tsx`
-- `src/components/work-art.tsx`
-- `src/components/workstation/`
+The sample data for the project demos lives in `src/components/home/project-preview.tsx`. The résumé uses the primary skills in each category. The homepage also lists the remaining tools and cloud services.
 
-## Deployment
+## Static export
 
-This project is ready for Vercel or any Next.js-compatible host. Configure the same environment variables from `.env.example` in the deployment platform before publishing.
-
-For GitHub Pages at [max.simakoff.com](https://max.simakoff.com/), run `npm run build:pages` and publish the contents of `out/` to the root of the `gh-pages` branch. The export uses root-relative URLs and includes the `CNAME` and `.nojekyll` files. To preview the original repository path locally, run `npm run build:pages -- --project-path`. Both static builds read contact configuration at build time.
+`npm run build:pages` creates a local export in `out/` for max.simakoff.com, including the CNAME and .nojekyll files. Use `npm run build:pages -- --project-path` for the repository subpath. Neither command publishes the site.
 
 ## Fresh Local Reset
 

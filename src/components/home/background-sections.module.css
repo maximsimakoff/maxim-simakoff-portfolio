@@ -1,0 +1,328 @@
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+
+.heading h2 span { color: var(--accent); }
+
+.resume {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  border-bottom: 1px solid currentColor;
+  padding: .55rem 0;
+  font: 500 1rem/1.45 var(--mono);
+  transition: color .25s;
+}
+
+.resume svg {
+  transition: transform .25s;
+}
+
+.resume:hover {
+  color: var(--accent);
+}
+
+.resume:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.job {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1fr 1.05fr 1.9fr;
+  gap: 1.5rem;
+  border-top: 1px solid var(--line);
+  padding: clamp(1.75rem, 3.5vw, 3.25rem) 0;
+}
+
+.job:last-child,
+.item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.job h3 {
+  font-size: clamp(1.6rem, 2.55vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+
+.period, .type, .about h3 {
+  color: var(--muted);
+  font: 500 .84rem/1.45 var(--mono);
+  margin-top: .65rem;
+}
+.type {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .75rem;
+}
+.period[data-current="true"], .about h3 { color: var(--accent); }
+
+.role {
+  font: clamp(.9rem, 1.2vw, 1.05rem)/1.5 var(--mono);
+  letter-spacing: -.025em;
+}
+
+.work,
+.panel {
+  color: var(--muted);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: clamp(2rem, 6vw, 7rem);
+  padding-top: clamp(1.5rem, 3vw, 3.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.about > p {
+  font-size: clamp(1.35rem, 2.1vw, 2.05rem);
+  letter-spacing: -.03em;
+  text-wrap: pretty;
+  line-height: 1.35;
+}
+
+.about h3 {
+  margin: .3rem 0 .7rem;
+  font-size: .9rem;
+}
+
+.about div p:first-of-type {
+  font-size: clamp(1.3rem, 1.85vw, 1.75rem);
+  letter-spacing: -.03em;
+}
+
+.about div p + p {
+  color: var(--muted);
+  margin-top: .25rem;
+}
+
+.systems {
+  margin-top: clamp(4rem, 7vw, 7rem);
+  scroll-margin-top: 2rem;
+}
+
+.systems h3 { font-size: clamp(1.95rem, 3.5vw, 3.4rem); }
+
+.stack {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: clamp(2rem, 6vw, 7rem);
+  align-items: start;
+}
+
+.diagram {
+  container-type: inline-size;
+  position: sticky;
+  top: calc(var(--header-height) + 2rem);
+  max-width: max(350px, calc((100svh - var(--header-height) - 64px) * .97));
+  justify-self: center;
+  display: grid;
+  grid-template: repeat(5, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  aspect-ratio: 564 / 580;
+  width: 100%;
+  background: radial-gradient(#ffffff25 .7px, transparent .9px) center / 18px 18px;
+  color: var(--muted);
+}
+
+.diagram > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.processor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10%;
+  color: var(--accent);
+}
+
+.processor svg {
+  width: 100%;
+  height: auto;
+}
+
+.diagram button {
+  position: relative;
+  width: 76.6%;
+  height: 55.17%;
+  border: 1px solid var(--muted);
+  background: var(--background);
+  color: var(--ink);
+  font: 500 3cqw/1.25 var(--mono);
+  transition: color .25s, background .25s, border-color .25s;
+}
+
+.diagram button:nth-of-type(odd) { grid-column: 1; }
+.diagram button:nth-of-type(even) { grid-column: 3; }
+
+.diagram button::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  width: .85cqw;
+  aspect-ratio: 1;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
+.diagram button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.diagram button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--background);
+  border-color: var(--accent);
+}
+
+.wires {
+  color: #8d9091;
+  stroke: currentColor;
+  transition: color .25s;
+}
+
+.wires[data-active="true"] {
+  color: var(--accent);
+}
+
+.signal {
+  stroke: var(--ink);
+  animation: travel 1.6s linear infinite;
+}
+
+@keyframes travel {
+  to { stroke-dashoffset: -106; }
+}
+
+.item {
+  border-top: 1px solid var(--line);
+  scroll-margin-block: 1rem;
+}
+
+.item button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem 0;
+  text-align: left;
+  font-size: clamp(1.12rem, 1.6vw, 1.5rem);
+  font-weight: 550;
+  line-height: 1.24;
+  letter-spacing: -.035em;
+  transition: color .25s;
+}
+
+.item button:is([aria-expanded="true"], :hover) {
+  color: var(--accent);
+}
+
+.toggle,
+.toggle::before {
+  width: 1rem;
+  flex: none;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.toggle::before {
+  display: block;
+  content: "";
+  transform: rotate(90deg);
+  transition: transform .25s;
+}
+
+[aria-expanded="true"] .toggle::before {
+  transform: rotate(0);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .35s ease, opacity .25s;
+}
+
+.panel[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.panel > div {
+  overflow: hidden;
+}
+
+.panel p, .panel dl {
+  font-size: 1rem;
+  margin: 0 0 1.25rem;
+}
+
+.panel dl > div + div { margin-top: .75rem; }
+.panel dt { color: var(--ink); font-weight: 600; }
+.panel dd { font-size: .93rem; }
+
+@media (max-width: 860px) {
+  .job {
+    grid-template-columns: 1fr 1.5fr;
+    row-gap: 1rem;
+  }
+
+  .role {
+    grid-column: 1;
+  }
+
+  .work {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .stack, .about { grid-template-columns: 1fr; }
+  .diagram { max-width: 27rem; position: relative; top: 0; }
+}
+
+@media (max-width: 660px) {
+  .heading {
+    display: block;
+    margin-bottom: 1.75rem;
+  }
+
+  .heading h2 {
+    margin-bottom: .5rem;
+  }
+
+  .job {
+    display: block;
+  }
+
+  .job > div:first-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem 1rem;
+  }
+
+  .type { margin-top: 0; }
+  .period { margin-top: .2rem; }
+  .role { margin: .4rem 0 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal { animation: none; }
+  .panel, .toggle::before, .resume svg { transition: none; }
+}

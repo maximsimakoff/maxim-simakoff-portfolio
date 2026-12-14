@@ -1,0 +1,213 @@
+.preview {
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  background: #0c0e10;
+  color: var(--ink);
+  font: 450 .875rem/1.5 var(--mono);
+}
+
+.title, .controls, .heading, .values, .ticks, .debugger dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.preview .title {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 4cqw;
+  color: var(--muted);
+  font-size: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 154px;
+  padding: 13px 5cqw;
+  background: radial-gradient(#b9bcc01a .75px, transparent .9px) center / 14px 14px;
+}
+
+.stage p { margin: 0; }
+.stage b { color: #ff704f; }
+
+.stage .heading {
+  margin-bottom: 9px;
+  font: 560 1.08rem/1.25 var(--font-geist-sans);
+  letter-spacing: -.025em;
+}
+
+.heading small {
+  font: 450 .75rem/1.5 var(--mono);
+  color: var(--muted);
+  letter-spacing: normal;
+}
+
+.terminal .heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 9px;
+}
+
+.terminal .result {
+  margin-block: 6px;
+  font-size: 1rem;
+}
+
+.citation, .values, .ticks {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.chart {
+  width: 100%;
+  height: 69px;
+  margin-bottom: 6px;
+}
+
+.trace {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.values span {
+  flex: 1;
+  text-align: center;
+}
+
+.values strong { color: var(--ink); }
+
+.exercise {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.exercise strong {
+  color: var(--ink);
+  font-size: clamp(1rem, 4.5cqw, 1.45rem);
+  font-weight: 500;
+}
+
+.exercise p:first-of-type {
+  font-family: var(--font-geist-sans);
+  margin: 3px 0 12px;
+}
+
+.exercise svg {
+  width: min(36%, 129px);
+  flex-shrink: 0;
+}
+
+.editor, .debugger {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+  font-size: clamp(.7rem, 3.45cqw, .9rem);
+}
+
+.editor pre {
+  font-family: inherit;
+  margin-top: 5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.debugger {
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: clamp(.75rem, 3.7cqw, .875rem);
+}
+
+.debugger li::before { content: "› "; visibility: hidden; }
+.debugger li[data-next="true"]::before { visibility: visible; }
+.debugger li[data-next="true"], .debugger [data-changed="true"] { color: #ff704f; }
+.debugger dl { display: grid; }
+.debugger dl div { border-bottom: 1px solid var(--line); }
+.debugger dd { white-space: pre; }
+
+.timeline {
+  --labels: 4em;
+  font-size: .8rem;
+}
+
+.lane {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--labels) repeat(8, 1fr);
+  margin-bottom: 5px;
+  background: linear-gradient(to right, transparent var(--labels), #ffffff0a var(--labels));
+}
+
+.lane b {
+  padding: 4px 0;
+  text-align: center;
+  border-right: 1px solid var(--background);
+  background: var(--accent);
+  color: #08090a;
+}
+
+.lane [data-job="B"] { background: #ff9477; }
+.lane [data-job="C"] { background: #e1e4e8; }
+.lane [data-job="D"] { background: #aab2bb; }
+
+.ticks { margin-inline: calc(var(--labels) - .3em) -.3em; font-size: inherit; }
+
+.controls {
+  min-height: 58px;
+  padding: 7px 4cqw;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+.controls button {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  padding-inline: 1em;
+  min-height: 44px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  transition: border-color .2s;
+}
+
+.controls button span {
+  color: var(--accent);
+  font-size: 1.2rem;
+  transition: transform .2s;
+}
+
+.controls button:hover { border-color: var(--accent); }
+.controls button:hover span { transform: translateX(3px); }
+
+@container (width < 320px) {
+  .stage { font-size: .77rem; }
+  .stage .heading { font-size: .95rem; }
+  .heading small, .values, .title { font-size: .69rem; }
+  .values strong { display: block; }
+  .editor { gap: 2cqw; }
+  .controls { font-size: .74rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage { animation: appear .24s ease-out; }
+  .trace { stroke-dasharray: 1; animation: trace .63s ease-out; }
+  .lane b { transform-origin: left; animation: expand .35s ease-out; }
+
+  @keyframes appear { from { opacity: .4; } }
+  @keyframes trace { from { stroke-dashoffset: 1; } }
+  @keyframes expand { from { transform: scaleX(0); } }
+}

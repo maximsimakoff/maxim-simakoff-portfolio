@@ -1,34 +1,31 @@
-import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
-const geist = localFont({
-  src: "../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
-  variable: "--font-geist",
-  weight: "100 900",
-  display: "swap"
-});
+import { portfolioContent } from "@/content/portfolio";
+import { getSharingMetadata } from "@/lib/sharing-metadata";
 
-const geistMono = localFont({
-  src: "../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-  display: "swap",
-  preload: false
-});
-
+const { person, meta } = portfolioContent;
 export const metadata: Metadata = {
-  icons: { icon: `${process.env.NEXT_PUBLIC_PORTFOLIO_BASE_PATH ?? ""}/favicon.svg` }
+  title: {
+    default: meta.title,
+    template: `%s | ${person.name}`
+  },
+  description: meta.description,
+  ...getSharingMetadata("/", meta.title, meta.description),
+  icons: {
+    icon: [{ url: `${process.env.NEXT_PUBLIC_PORTFOLIO_BASE_PATH ?? ""}/favicon.svg`, type: "image/svg+xml" }]
+  }
 };
 
-export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: "#f8f7f2"
-};
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -1,403 +1,363 @@
-export type NavItem = {
-  label: string;
-  href: string;
-};
-
-export type SignalItem = {
-  label: string;
-  value: string;
-};
-
-export type PrincipleItem = {
-  label: string;
-  value: string;
-};
-
-export type SpeedSignal = {
-  label: string;
-  value: string;
-};
-
-export type SpeedSectionContent = {
-  eyebrow: string;
-  title: string;
-  description: string;
-  statValue: number;
-  statLabel: string;
-  statNote: string;
-  sources: SpeedSignal[];
-  destinationLabel: string;
-  destinationTitle: string;
-  destinationFocus: string;
-  takeaways: SignalItem[];
-};
-
-export type StackCluster = {
-  id: string;
-  label: string;
-  description: string;
-  detail: string;
-  items: string[];
-};
-
-export type FeaturedExperience = {
-  company: string;
-  role: string;
-  meta: string[];
-  spotlight: string;
-  summary: string;
-  bullets: string[];
-  pillars: PrincipleItem[];
-  tags: string[];
-};
-
-export type ExperienceItem = {
-  company: string;
-  role: string;
-  meta: string[];
-  summary: string;
-  bullets: string[];
-  tags: string[];
-};
+// Public profile and project copy from max.simakoff.com and /resume/.
+// Circuit layer labels explain the same projects in the Live Systems view.
+export type ProjectKind = "hubclaw" | "dashboard" | "sat" | "polyglot" | "assembly" | "scheduler";
+type SystemLayer = [label: string, description: string];
 
 export type ProjectItem = {
   name: string;
-  label: string;
-  period: string;
-  description: string;
-  detail: string;
+  kind: ProjectKind;
+  collection: "professional" | "campus";
+  company: string;
+  category: string;
+  year: string;
+  summary: string;
+  details: string[];
   tags: string[];
-  links: { label: string; href: string }[];
+  link?: { label: string; href: string };
+  layers: [SystemLayer, SystemLayer, SystemLayer];
 };
+
+const projects: ProjectItem[] = [
+  {
+    name: "HubClaw",
+    kind: "hubclaw",
+    collection: "professional",
+    company: "Tribe Capital",
+    category: "AI research assistant",
+    year: "2026",
+    summary: "A research assistant for investor questions about companies and past conversations.",
+    details: [
+      "A team member can look up a relationship, revisit meeting notes, or prepare for a follow-up. Each answer includes citations the team can check."
+    ],
+    tags: ["Investment research", "Natural language search", "Source attribution"],
+    layers: [
+      ["Search", "Look up a relationship or revisit meeting notes."],
+      ["HubClaw", "Ask about companies and past conversations."],
+      ["Citations", "Check the sources behind each answer."]
+    ]
+  },
+  {
+    name: "LP Dashboard",
+    kind: "dashboard",
+    collection: "professional",
+    company: "Tribe Capital",
+    category: "Investor reporting",
+    year: "2026",
+    summary: "An internal dashboard connecting fund reporting with the people and portfolio companies behind it.",
+    details: [
+      "The team can review a limited partner’s relationship history alongside fund performance before an investor conversation."
+    ],
+    tags: ["Investor reporting", "Data visualization", "Portfolio analytics"],
+    layers: [
+      ["History", "Review a limited partner’s relationship history."],
+      ["Dashboard", "Connect fund reporting with people and portfolio companies."],
+      ["Funds", "Review fund performance before an investor conversation."]
+    ]
+  },
+  {
+    name: "SAT Prep Platform",
+    kind: "sat",
+    collection: "professional",
+    company: "SmartStart Education",
+    category: "Adaptive learning",
+    year: "2026",
+    summary: "An adaptive SAT preparation platform that connects student practice with progress analytics.",
+    details: [
+      "Developed under a SmartStart Education contract that began in July 2026, the platform supports adaptive testing and gives schools and programs a shared view of student progress."
+    ],
+    tags: ["Adaptive testing", "Analytics", "Full-stack development"],
+    link: { label: "Visit platform", href: "https://sat.smartstarteducation.com/" },
+    layers: [
+      ["Practice", "Students work through SAT practice exercises."],
+      ["SAT Prep", "The platform supports adaptive testing."],
+      ["Analytics", "Schools and programs get a shared view of student progress."]
+    ]
+  },
+  {
+    name: "Polyglot",
+    kind: "polyglot",
+    collection: "campus",
+    company: "HackUMass XII",
+    category: "Developer tools",
+    year: "2024",
+    summary: "A browser-based tool for translating source code between programming languages.",
+    details: [
+      "Built with Ivan Matviichuk during a 36-hour hackathon. Developers paste code, choose a target language, and review the translated output in their browser."
+    ],
+    tags: ["JavaScript", "Python", "Code translation"],
+    link: { label: "View on Devpost", href: "https://devpost.com/software/polyglot-q3lkfp" },
+    layers: [
+      ["Source", "Paste code in the browser."],
+      ["Polyglot", "Choose a target programming language."],
+      ["Output", "Review the translated code in the browser."]
+    ]
+  },
+  {
+    name: "Assembly Interpreter",
+    kind: "assembly",
+    collection: "campus",
+    company: "UMass Amherst",
+    category: "Systems programming",
+    year: "2024",
+    summary: "A C interpreter that executes x86-like instructions against simulated registers, memory, and a stack.",
+    details: [
+      "Implemented data movement, arithmetic, and comparison instructions. Tracking the program counter and validating memory accesses made each step of execution explicit."
+    ],
+    tags: ["C", "x86", "Memory management"],
+    layers: [
+      ["x86", "Run data movement, arithmetic, and comparison instructions."],
+      ["Execution", "The program counter tracks each step of execution."],
+      ["Memory", "The interpreter validates memory accesses and simulates a stack."]
+    ]
+  },
+  {
+    name: "Parallel Processing Simulator",
+    kind: "scheduler",
+    collection: "campus",
+    company: "UMass Amherst",
+    category: "Concurrent systems",
+    year: "2024",
+    summary: "A multi-core scheduling simulation that coordinates separate processes with pipes and signals.",
+    details: [
+      "Forked processes represent concurrent work. IPC and signals coordinate scheduling, synchronization, and shutdown."
+    ],
+    tags: ["C", "Unix processes", "IPC", "Scheduling"],
+    layers: [
+      ["Processes", "Forked processes represent concurrent work."],
+      ["Scheduler", "The simulation schedules work across multiple cores."],
+      ["IPC", "Pipes and signals coordinate synchronization and shutdown."]
+    ]
+  }
+];
+
+const clouds = [
+  {
+    name: "AWS",
+    services: [
+      "Application Load Balancer",
+      "AWS CDK",
+      "AWS CLI",
+      "Certificate Manager",
+      "CloudFormation",
+      "EBS",
+      "EC2",
+      "IAM",
+      "Parameter Store",
+      "RDS for PostgreSQL",
+      "S3",
+      "Secrets Manager",
+      "Systems Manager",
+      "VPC"
+    ]
+  },
+  {
+    name: "Microsoft Azure",
+    services: [
+      "App Service",
+      "Application Insights",
+      "Azure CLI",
+      "Azure Database for PostgreSQL Flexible Server",
+      "Azure Monitor",
+      "Entra External ID",
+      "Key Vault",
+      "Log Analytics",
+      "Managed Identities",
+      "Microsoft Entra ID",
+      "Static Web Apps"
+    ]
+  },
+  {
+    name: "Google Cloud",
+    services: ["Artifact Registry", "Cloud Run", "Google Cloud CLI"]
+  }
+];
+
+const tools = [
+  {
+    label: "Languages & scripting",
+    highlights: ["Python", "TypeScript", "JavaScript", "SQL", "Java", "C", "C++"],
+    additional: ["PL/pgSQL", "Bash", "PowerShell", "VBScript", "HTML", "CSS"]
+  },
+  {
+    label: "Interfaces & graphics",
+    highlights: ["React", "Next.js", "Three.js", "Tailwind CSS"],
+    additional: [
+      "Vite",
+      "Redux Toolkit",
+      "TanStack Query",
+      "React Router",
+      "React Hook Form",
+      "Material UI",
+      "Radix UI",
+      "shadcn/ui",
+      "React Three Fiber",
+      "Recharts",
+      "FullCalendar",
+      "JSXGraph",
+      "MathLive",
+      "Windows Forms"
+    ]
+  },
+  {
+    label: "Backend & databases",
+    highlights: ["Node.js", "Express", "FastAPI", "PostgreSQL", "Supabase"],
+    additional: ["SQLite", "Prisma", "Drizzle ORM", "PostgREST", "Zod", "Pydantic", "Pino"]
+  },
+  {
+    label: "AI & machine learning",
+    highlights: ["PyTorch", "scikit-learn", "OpenAI Responses API", "Anthropic Claude"],
+    additional: [
+      "Model Context Protocol (MCP)",
+      "OpenRouter",
+      "OpenAI Chat Completions API",
+      "torchvision",
+      "Jupyter",
+      "Google Colab"
+    ]
+  },
+  {
+    label: "APIs & workflow automation",
+    highlights: ["Microsoft Graph", "HubSpot CRM API", "Slack SDK", "Power Automate"],
+    additional: [
+      "Paycor API",
+      "Twilio",
+      "SendGrid",
+      "SharePoint Online",
+      "OneDrive for Business",
+      "Microsoft Forms",
+      "JSON-RPC"
+    ]
+  },
+  {
+    label: "Data, documents & reporting",
+    highlights: ["pandas", "NumPy", "Parquet"],
+    additional: ["Matplotlib", "seaborn", "Excel", "openpyxl", "ExcelJS", "ReportLab", "pypdf", "MuPDF"]
+  },
+  {
+    label: "Delivery & operations",
+    highlights: ["Docker", "GitHub Actions", "Linux"],
+    additional: [
+      "Docker Compose",
+      "Docker Buildx",
+      "Git",
+      "GitHub CLI",
+      "GitHub Pages",
+      "Vercel",
+      "systemd",
+      "Caddy",
+      "Tailscale",
+      "Windows Task Scheduler",
+      "npm",
+      "esbuild",
+      "Codex CLI"
+    ]
+  },
+  {
+    label: "Testing & code quality",
+    highlights: ["Playwright", "Vitest", "pytest", "Testcontainers"],
+    additional: ["Jest", "React Testing Library", "Supertest", "jsdom", "ESLint", "Prettier", "Ruff", "mypy", "unittest"]
+  },
+  {
+    label: "Identity & software security",
+    highlights: ["OAuth 2.0", "OpenID Connect"],
+    additional: ["MSAL", "libsodium", "bcrypt", "Gitleaks", "Syft", "Grype", "CycloneDX"]
+  }
+];
 
 export const portfolioContent = {
   meta: {
-    description:
-      "Interactive resume for Maxim Simakoff, focused on revenue systems, AI workflows, and product engineering."
+    title: "Maxim Simakoff | Engineering Portfolio",
+    description: "Explore Maxim Simakoff’s engineering portfolio, including AI research tools for investment teams, investor dashboards, and adaptive SAT preparation software.",
+    url: "https://max.simakoff.com/"
   },
   nav: [
-    { label: "Projects", href: "#projects" },
+    { label: "Work", href: "#projects" },
     { label: "Experience", href: "#experience" },
-    { label: "Stack", href: "#stack" },
-    { label: "Contact", href: "#contact" }
-  ] satisfies NavItem[],
+    { label: "About", href: "#about" },
+    { label: "Get in touch", href: "#contact" }
+  ],
   person: {
     name: "Maxim Simakoff",
-    role:
-      "Revenue systems, AI workflows, and product engineering.",
-    snapshot: "I turn messy operating work into fast, usable software.",
-    statusNote:
-      "Current focus: relationship management, investor workflows, and AI-assisted research."
+    role: "Software engineer",
+    location: "Massachusetts",
+    linkedin: "https://www.linkedin.com/in/maxim-simakoff/",
+    github: "https://github.com/maximsimakoff",
+    description: "AI Engineer (internship) at Tribe Capital and Forward Deployed Engineer (contract) at SmartStart Education"
   },
-  hero: {
-    eyebrow: "Live portfolio",
-    title: "Systems that make work move.",
-    description:
-      "I build practical full-stack tools for teams that need clearer context, faster decisions, and less operational drag."
-  },
-  speed: {
-    eyebrow: "Operating view",
-    title: "Context, routes, actions.",
-    description: "",
-    statValue: 2,
-    statLabel: "",
-    statNote:
-      "Client history, pipeline state, and portfolio signal arrive in one pass.",
-    sources: [
-      {
-        label: "Clients",
-        value: "relationship context and history"
-      },
-      {
-        label: "Pipeline",
-        value: "ownership, status, and next actions"
-      },
-      {
-        label: "Investments",
-        value: "portfolio signal worth acting on"
-      }
-    ] satisfies SpeedSignal[],
-    destinationLabel: "Leadership view",
-    destinationTitle: "Operating cockpit",
-    destinationFocus: "Investments",
-    takeaways: [
-      {
-        label: "Decision speed",
-        value: "Built for live decisions."
-      },
-      {
-        label: "Clarity",
-        value: "Readable across teams."
-      }
-    ] satisfies SignalItem[]
-  } satisfies SpeedSectionContent,
-  about: {
-    title: "How I work",
-    description: "",
-    paragraphs: [],
-    principles: [
-      {
-        label: "Build",
-        value: "Start from real workflow pain."
-      },
-      {
-        label: "Own",
-        value: "Work across the stack."
-      },
-      {
-        label: "Control",
-        value: "Keep systems clear and reliable."
-      }
-    ] satisfies PrincipleItem[],
-    facts: [
-      { label: "Current", value: "Tribe Capital / internal systems" },
-      { label: "Education", value: "UMass Amherst, CS" },
-      { label: "Grad", value: "May 2027" },
-      { label: "Languages", value: "English, Russian" }
-    ] satisfies SignalItem[]
-  },
-  featuredExperience: {
-    company: "Tribe Capital",
-    role: "Full-Stack + AI Engineer",
-    meta: ["most recent", "high ownership"],
-    spotlight:
-      "Custom CRM, investor pipeline, and workflow systems, built end to end.",
-    summary:
-      "Owned product design and engineering for tools the investment team uses to research relationships and track opportunities.",
-    bullets: [
-      "Built tools for looking up investor relationships and reviewing past conversations.",
-      "Designed investor pipeline tooling for ownership, status, and next actions.",
-      "Owned product design, implementation, and iteration with the people using the tools."
-    ],
-    pillars: [
-      {
-        label: "Workflow",
-        value: "CRM and investor tooling shaped around the team's real workflow."
-      },
-      {
-        label: "Visibility",
-        value: "Pipeline state, ownership, and next actions surfaced in one layer."
-      },
-      {
-        label: "Full-stack",
-        value: "Frontend, backend, APIs, and integration logic owned together."
-      },
-      {
-        label: "Delivery",
-        value: "Owned the work from the first design through day-to-day use."
-      },
-      {
-        label: "Relationship history",
-        value: "Helped the team revisit past conversations before following up."
-      }
-    ] satisfies PrincipleItem[],
-    tags: [
-      "Full-stack engineering",
-      "Relationship management",
-      "Investor workflows"
-    ]
-  } satisfies FeaturedExperience,
-  experienceNotice: "",
-  experience: [
-    {
-      company: "SmartStart Education",
-      role: "Product Engineering",
-      meta: ["current", "education"],
-      summary:
-        "Building the SAT platform across product and engineering.",
-      bullets: [
-        "Working on the core product and the systems behind it."
-      ],
-      tags: ["Product Engineering", "EdTech", "SaaS"]
-    },
-    {
-      company: "School16.co",
-      role: "Growth / Research",
-      meta: ["earlier", "remote"],
-      summary:
-        "Research and outreach work before my shift into engineering-heavy roles.",
-      bullets: [
-        "Researched partnerships and supported growth initiatives."
-      ],
-      tags: ["research", "communication"]
-    },
-    {
-      company: "Independent",
-      role: "Math Tutor",
-      meta: ["earlier", "hybrid"],
-      summary:
-        "Long-running teaching work that sharpened explanation and structured problem solving.",
-      bullets: [
-        "Helped students improve performance through clear, repeatable reasoning."
-      ],
-      tags: ["teaching", "problem solving"]
-    }
-  ] satisfies ExperienceItem[],
-  projects: [
-    {
-      name: "Tribe Capital - HubClaw",
-      label: "AI research assistant",
-      period: "2026",
-      description:
-        "A research assistant for investor questions about companies and past conversations.",
-      detail:
-        "Team members can look up a relationship, revisit meeting notes, or prepare for a follow-up. Answers include citations they can check.",
-      tags: [
-        "Investment research",
-        "Natural language search",
-        "Source attribution"
-      ],
-      links: []
-    },
-    {
-      name: "Tribe Capital - LP Dashboard",
-      label: "investor reporting system",
-      period: "2026",
-      description:
-        "An internal LP dashboard for Tribe Capital that brings investor, portfolio, and reporting workflows into a cleaner operating view.",
-      detail:
-        "Focused on turning fragmented fund and relationship data into readable dashboards for faster review, follow-up, and investor context.",
-      tags: [
-        "Investor reporting",
-        "Data visualization",
-        "Portfolio analytics"
-      ],
-      links: []
-    },
-    {
-      name: "SmartStart Education - SAT Platform",
-      label: "education platform",
-      period: "Current",
-      description:
-        "An SAT platform currently being built at SmartStart Education.",
-      detail:
-        "Ongoing product and platform work.",
-      tags: ["Product Engineering", "EdTech", "SaaS"],
-      links: []
-    },
-    {
-      name: "Polyglot",
-      label: "AI developer tool",
-      period: "2024",
-      description:
-        "A browser-based tool for translating source code between programming languages.",
-      detail:
-        "Developers paste code, choose a target language, and review the translated output in their browser.",
-      tags: ["JavaScript", "Python", "Code translation"],
-      links: []
-    },
-    {
-      name: "Assembly Interpreter",
-      label: "systems programming",
-      period: "2024",
-      description:
-        "A C-based interpreter for x86-like instructions with strict attention to correctness.",
-      detail:
-        "Focused on execution flow, memory validation, and stack behavior.",
-      tags: ["c", "systems", "x86"],
-      links: []
-    },
-    {
-      name: "Parallel Processing Simulator",
-      label: "concurrency / IPC",
-      period: "2024",
-      description:
-        "A multi-core scheduler simulation using forks, pipes, and signals.",
-      detail:
-        "Built around synchronization, graceful shutdown, and predictable process control.",
-      tags: ["c", "fork", "pipes", "signals"],
-      links: []
-    }
-  ] satisfies ProjectItem[],
-  stackMap: {
-    title: "Selected systems",
-    description: "",
-    intro: "",
-    clusters: [
-      {
-        id: "core",
-        label: "Product systems",
-        description: "Focused products shaped around real operating work.",
-        detail:
-          "Focused internal products shaped around real workflows, ownership, and decision-making.",
-        items: ["Internal tools", "Workflow design", "Product"]
-      },
-      {
-        id: "frontend",
-        label: "Operating views",
-        description: "Clear views for dense information and active work.",
-        detail:
-          "Compact dashboards that bring context, status, and next actions into one place.",
-        items: ["Dashboards", "Decision support", "Reporting"]
-      },
-      {
-        id: "research",
-        label: "AI workflows",
-        description: "Useful assistance without losing human control.",
-        detail:
-          "Assistive tools for research and repetitive work, built to keep people in the loop.",
-        items: ["AI assistants", "Research", "Human review"]
-      },
-      {
-        id: "connections",
-        label: "Connected workflows",
-        description: "Less friction between the tools teams already use.",
-        detail:
-          "Practical integrations that reduce handoffs and keep information moving between teams.",
-        items: ["Integrations", "Automation", "Data flow"]
-      },
-      {
-        id: "ops",
-        label: "Delivery",
-        description: "Ownership from early build through daily use.",
-        detail:
-          "End-to-end product work from the first useful version through stable day-to-day use.",
-        items: ["Full-stack", "Reliability", "Ownership"]
-      },
-      {
-        id: "reports",
-        label: "Clear outputs",
-        description: "Readable artifacts for decisions and follow-through.",
-        detail:
-          "Clear outputs designed to make dense information easier to review and act on.",
-        items: ["Data products", "Documents", "Clarity"]
-      }
-    ] satisfies StackCluster[]
+  hero: { description: "I build AI systems at Tribe Capital and software for educators at SmartStart Education." },
+  about: "I started tutoring math long before I wrote software for classrooms. Today I study computer science at UMass Amherst and build tools for educators and investment teams.",
+  education: {
+    school: "University of Massachusetts Amherst",
+    degree: "Bachelor’s degree",
+    major: "Computer Science",
+    graduation: "May 2027",
+    gpa: "3.9"
   },
   resume: {
-    intro: "",
-    description:
-      "Short, readable, and centered on recent technical work.",
-    highlights: []
+    intro: "AI Engineer at Tribe Capital and Forward Deployed Engineer at SmartStart Education. I build research tools for investors and software for education teams.",
+    description: "Maxim Simakoff’s résumé covers his engineering work at Tribe Capital and SmartStart Education, selected projects, and computer science studies at UMass Amherst."
   },
-  skills: [
+  languages: [
+    { label: "English", level: "Native or bilingual" },
+    { label: "Russian", level: "Native or bilingual" },
+    { label: "Spanish", level: "Limited working proficiency" }
+  ],
+  experience: [
     {
-      label: "Core",
-      items: ["Python", "TypeScript/TSX", "JavaScript", "HTML/CSS", "Bash", "Dockerfile", "YAML", "JSON"]
+      company: "Tribe Capital",
+      type: "Internship",
+      period: "Jun 2026 – Present",
+      role: "AI Engineer",
+      summary: "Build research tools that help the investment team find information about companies and check the sources behind each answer."
     },
     {
-      label: "Frontend",
-      items: ["React 18", "Vite", "Tailwind CSS", "shadcn/ui", "Radix UI", "React Query", "React Hook Form", "Recharts"]
+      company: "SmartStart Education",
+      type: "Contract",
+      period: "Jul 2026 – Present",
+      role: "Forward Deployed Engineer",
+      summary: "Build adaptive SAT tests and progress reports for educators. In October 2026, my role expanded to include Talent Operations automation and feature development for SmartHub."
     },
     {
-      label: "Data & analysis",
-      items: ["PostgreSQL", "pandas", "NumPy", "Parquet", "Pydantic"]
+      company: "Tribe Capital",
+      type: "Internship",
+      period: "Sep 2025 – Jun 2026",
+      role: "Full Stack Engineer",
+      summary: "Built a custom CRM, data pipelines, and dashboards that brought investor relationships and portfolio reporting into one place."
     },
     {
-      label: "APIs & integrations",
-      items: ["FastAPI", "HubSpot CRM APIs", "Slack SDK", "Twilio", "OpenAI Responses API", "OAuth/OIDC"]
+      company: "Town of Barnstable",
+      type: "Seasonal",
+      period: "Jun 2025 – Aug 2025",
+      role: "Lifeguard & Sailing Instructor",
+      summary: "Lifeguarded at Craigville Beach and taught sailing and water safety to more than 50 students."
     },
     {
-      label: "Development tools",
-      items: ["Docker Compose", "Git", "Linux", "Cloud Run", "Artifact Registry", "gcloud"]
+      company: "School16",
+      type: "Internship",
+      period: "Sep 2022 – May 2024",
+      role: "Social Media Marketing & Business Development Intern",
+      summary: "Ran social campaigns, analyzed performance, and researched prospective partners for the growth team."
     },
     {
-      label: "Reports / files",
-      items: ["Parquet", "CSV", "JSON", "PDF", "PNG", "Matplotlib", "ReportLab", "pypdf"]
+      company: "Self-employed",
+      type: "",
+      period: "Sep 2016 – May 2024",
+      role: "Mathematics Tutor",
+      summary: "Taught calculus, algebra, and geometry through individual lessons and tailored study plans."
+    },
+    {
+      company: "Sea Bags",
+      type: "Part-time",
+      period: "Jun 2023 – Aug 2023",
+      role: "Retail Sales Associate",
+      summary: "Worked with customers in the Hyannis store and supported merchandising and promotional events."
     }
   ],
-  contact: {
-    title: "Open to full-stack roles",
-    description: ""
-  }
+  projects,
+  clouds,
+  tools,
+  skills: [
+    { label: "Cloud platforms", items: clouds.map(({ name }) => name) },
+    ...tools.map(({ label, highlights }) => ({ label, items: highlights }))
+  ]
 };

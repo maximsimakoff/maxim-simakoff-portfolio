@@ -2,7 +2,12 @@
 
 import { useReducedMotion } from "framer-motion";
 
-import type { SpeedSectionContent } from "@/content/portfolio";
+type SpeedSectionContent = {
+  sources: { label: string; value: string }[];
+  destinationLabel: string;
+  destinationFocus: string;
+  destinationTitle: string;
+};
 
 type FlowPath = {
   id: string;
@@ -72,12 +77,12 @@ export function OperatingViewGraph({ speed }: { speed: SpeedSectionContent }) {
           Operating view
         </p>
         <p className="max-w-[8.5rem] text-right font-mono text-[0.69rem] uppercase tracking-[0.3em] text-stone-500">
-          Illustrative workflow
+          Live system flow
         </p>
       </div>
 
       <div className="absolute left-[7%] top-[14.5%] z-10 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.26em] text-stone-500 backdrop-blur-md">
-        Reporting topics
+        Upstream sources
       </div>
 
       <svg
@@ -201,7 +206,7 @@ export function OperatingViewGraph({ speed }: { speed: SpeedSectionContent }) {
       </div>
 
       <div className="pointer-events-none absolute inset-x-8 bottom-7 z-10 grid grid-cols-3 gap-3 rounded-full border border-white/10 bg-black/25 px-4 py-3 font-mono text-[0.58rem] uppercase tracking-[0.24em] text-stone-500 backdrop-blur-md sm:inset-x-10">
-        <span>Relationships</span>
+        <span>HubSpot</span>
         <span className="text-center text-stone-400">Normalize</span>
         <span className="text-right">Leadership</span>
       </div>

@@ -1,59 +1,82 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import { portfolioContent } from "@/content/portfolio";
+import { Arrow, Monogram } from "./marks";
+import styles from "./site-header.module.css";
+
+const links = portfolioContent.nav;
 
 export function SiteHeader() {
-  const pathname = usePathname();
-  const isResume = pathname === "/resume";
+  const [active, setActive] = useState("#home");
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const sections = links.map(({ href }) => document.querySelector(href));
+    function onScroll() {
+      const nearEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const current = sections.reduce((index, section, i) => {
+        if (section && section.getBoundingClientRect().top <= window.innerHeight * .36) return i;
+        return index;
+      }, -1);
+      setScrolled(window.scrollY > 40);
+      setActive(nearEnd ? "#contact" : links[current]?.href ?? "#home");
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 mx-auto w-full max-w-7xl px-4 pt-3 sm:px-8 sm:pt-5 lg:px-10">
-      <div className="terminal-section-card relative px-3 py-3 sm:px-4">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="flex min-h-10 items-center gap-2.5 rounded-md">
-            <span className="grid h-8 w-8 place-items-center rounded-md border border-coral/25 bg-coral/[0.08] font-mono text-[0.68rem] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]">
-              MS
-            </span>
-            <span className="text-sm font-medium text-stone-300">
-              Maxim Simakoff
-            </span>
-          </Link>
-
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Resume sections">
-            {portfolioContent.nav.map((item) => (
-              <a
-                key={item.href}
-                href={isResume ? item.href : `/resume${item.href}`}
-                className="rounded-md px-3 py-2 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-stone-500 transition hover:bg-white/[0.035] hover:text-stone-200"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <Link
-            href={isResume ? "/" : "/resume"}
-            className="inline-flex min-h-10 items-center rounded-md border border-white/10 bg-white/[0.035] px-3.5 py-2 font-mono text-xs text-stone-200 transition hover:border-coral/50 hover:bg-coral/10 hover:text-ink"
-          >
-            {isResume ? "Portfolio" : "Resume"}
-          </Link>
-        </div>
-
-        <nav
-          aria-label="Mobile resume sections"
-          className="scrollbar-hidden -mx-1 mt-2 flex gap-0 overflow-x-auto border-t border-terminal-line px-1 pt-2 md:hidden"
+    <header
+      className={styles.header}
+      data-solid={scrolled || open}
+      data-open={open}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          menu.current?.focus();
+        }
+      }}
+    >
+      <div className={styles.inner}>
+        <a className={styles.logo} aria-label={`${portfolioContent.person.name}, home`} href="#home" onClick={() => setOpen(false)}>
+          <Monogram /> <span>{portfolioContent.person.name}</span>
+        </a>
+        <Link href="/resume" prefetch={false} className={styles.resume}>
+          Résumé <Arrow size={17} />
+        </Link>
+        <button
+          className={styles.toggle}
+          type="button"
+          aria-expanded={open}
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-controls="primary-nav"
+          ref={menu}
+          onClick={() => setOpen(!open)}
         >
-          {portfolioContent.nav.map((item, index) => (
+          <span /><span />
+        </button>
+        <nav id="primary-nav" className={styles.nav} aria-label="Main">
+          {links.map(({ href, label }) => (
             <a
-              key={item.href}
-              href={isResume ? item.href : `/resume${item.href}`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-stone-400 transition active:bg-white/[0.05]"
+              key={href}
+              href={href}
+              aria-current={active === href ? "location" : undefined}
+              onClick={() => setOpen(false)}
             >
-              <span className="text-coral/80">0{index + 1}</span>
-              {item.label}
+              {label}
             </a>
           ))}
         </nav>
