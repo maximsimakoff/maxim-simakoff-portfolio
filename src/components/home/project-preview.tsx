@@ -6,7 +6,7 @@ import styles from "./project-preview.module.css";
 
 const queries = [
   { query: "next follow-up", answer: "Send the pilot brief", source: "meeting-notes.md" },
-  { query: "account owner", answer: "Jordan Lee", source: "sample-contact.json" },
+  { query: "account owner", answer: "Research team", source: "sample-contact.json" },
   { query: "pilot status", answer: "In technical review", source: "pipeline-notes.md" }
 ];
 

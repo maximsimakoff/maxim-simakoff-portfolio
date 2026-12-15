@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 export const siteOrigin = "https://max.simakoff.com";
 const shareImage = {
-  url: `${siteOrigin}/workstation-share.jpg`,
-  type: "image/jpeg",
+  url: `${siteOrigin}/live-systems-v1.png`,
+  type: "image/png",
   width: 1200,
   height: 630,
-  alt: "A beige vintage computer displaying green MS initials against a lavender background."
+  alt: "Three circuit boards with a glowing orange chip bearing Maxim Simakoff's monogram."
 };
 
 export function getSharingMetadata(

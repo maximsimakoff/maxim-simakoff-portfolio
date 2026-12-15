@@ -39,16 +39,16 @@ function Orbit() {
             return (
               <ellipse
                 key={i}
-                cy={103 * Math.sin(angle)}
-                rx={112 * Math.cos(angle)}
-                ry={44 * Math.cos(angle)}
+                cy={(103 * Math.sin(angle)).toFixed(4)}
+                rx={(112 * Math.cos(angle)).toFixed(4)}
+                ry={(44 * Math.cos(angle)).toFixed(4)}
                 strokeWidth=".65"
               />
             );
           })}
           {Array.from({ length: 22 }, (_, i) => {
             const angle = (i + .5) * Math.PI / 22;
-            const projection = `matrix(${Math.sin(angle)} ${.393 * Math.cos(angle)} 0 .92 0 0)`;
+            const projection = `matrix(${Math.sin(angle).toFixed(6)} ${(.393 * Math.cos(angle)).toFixed(6)} 0 .92 0 0)`;
             return <circle key={i} r="112" transform={projection} />;
           })}
         </g>

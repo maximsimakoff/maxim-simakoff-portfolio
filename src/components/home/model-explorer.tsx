@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { portfolioContent, type ProjectKind } from "@/content/portfolio";
 import { Arrow } from "../marks";
 import type { createCircuit, ViewOptions } from "./circuit-world";
+import { ProjectDiagram } from "./project-diagram";
 import { runDiagram } from "./live-diagram";
 import styles from "./hero.module.css";
 
@@ -64,6 +65,7 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
   const dialog = useRef<HTMLDialogElement>(null);
   const guides = useRef<SVGSVGElement>(null);
   const model = systems[project];
+  const boards = model.kind === "hubclaw";
   const select = useCallback<PickLayer>((index) => {
     setSelected((current) => current === index ? null : index);
     setZoom(1);
@@ -90,10 +92,8 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
     let gone = false;
     const canvas = document.createElement("canvas");
     canvas.tabIndex = 0;
-    canvas.title = "Drag to rotate · Select a layer to inspect";
     canvas.onblur = () => { delete canvas.dataset.pointer; };
     canvas.setAttribute("role", "group");
-    canvas.setAttribute("aria-label", "3D circuit boards. Drag or use arrow keys to rotate. Press Home to reset.");
     function fallback() {
       if (gone) return;
       world.current?.dispose();
@@ -202,11 +202,13 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
   }
 
   function controls(full: boolean) {
+    const separate = boards ? packed : !packed;
+    const target = boards ? "layers" : "parts";
     return (
       <div className={styles.tools}>
-        <Tool icon={packed ? "separate" : "stack"} label={packed ? "Separate layers" : "Assemble layers"} action={pack} />
+        <Tool icon={separate ? "separate" : "stack"} label={`${separate ? "Separate" : "Assemble"} ${target}`} action={pack} />
         <Tool icon="reset" label="Reset view" action={reset} />
-        {!full && <Tool icon="expand" label="Enlarge circuit" action={() => setExpanded(true)} />}
+        {!full && <Tool icon="expand" label={boards ? "Enlarge circuit" : "Enlarge model"} action={() => setExpanded(true)} />}
       </div>
     );
   }
@@ -226,7 +228,9 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
     >
       <div className={styles.assembly} data-packed={packed && selected === null}>
         <div ref={inline} className={styles.surface} />
-        {mode === "fallback" && <DiagramFallback project={model.kind} selected={selected} select={select} />}
+        {mode === "fallback" && (model.kind === "hubclaw"
+          ? <DiagramFallback project={model.kind} selected={selected} select={select} />
+          : <ProjectDiagram key={model.kind} project={model.kind} selected={selected} select={select} />)}
         <svg ref={guides} className={styles.guides} viewBox="0 0 614 520" aria-hidden="true">
           <defs>
             <marker id="contact-pin" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5">
@@ -241,7 +245,7 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
         {model.layers.map(([label, detail], index) => (
           <div key={label} className={styles.layer} style={{ top: `${(95 + 145 * index) / 5.2}%` }}
             data-hovered={hovered === index}>
-            <button type="button" aria-label={`Explore ${label} layer`}
+            <button type="button" aria-label={`Explore ${label}${boards ? " layer" : ""}`}
               aria-expanded={selected === index} aria-controls={`layer-${index}`}
               onPointerEnter={() => world.current?.preview(index)}
               onPointerLeave={() => world.current?.preview(null)}
@@ -254,7 +258,7 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
         {mode === "3d" && model.layers.map(([, detail], index) => (
           <div className={styles.caption} key={index} id={`layer-${index}`} hidden={selected !== index}>
             <p role="status">{detail}</p>
-            <Tool icon="close" label="Show all layers" action={() => select(null)} />
+            <Tool icon="close" label={boards ? "Show all layers" : "Show all parts"} action={() => select(null)} />
           </div>
         ))}
       </div>
@@ -281,7 +285,7 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
         </div>
         {mode === "3d" && controls(false)}
       </div>
-      <dialog className={styles.inspector} aria-label="Circuit inspector" ref={dialog}
+      <dialog className={styles.inspector} aria-label={boards ? "Circuit inspector" : "Model inspector"} ref={dialog}
         onCancel={(e) => { e.preventDefault(); setExpanded(false); }}>
         <div className={styles.inspectorHead}>
           <div className={styles.tools}>
@@ -293,7 +297,7 @@ export function ModelExplorer({ onOpen, paused }: { onOpen: (index: number) => v
         </div>
         <div ref={large} className={styles.large} />
         <div className={styles.readout} role="status">
-          {selected !== null ? model.layers[selected][1] : "Drag to rotate · Scroll or pinch to zoom · Select a layer"}
+          {selected !== null ? model.layers[selected][1] : `Drag to rotate · Scroll or pinch to zoom · Select a ${boards ? "layer" : "part"}`}
         </div>
         <div className={styles.inspectorBar}>
           {controls(true)}

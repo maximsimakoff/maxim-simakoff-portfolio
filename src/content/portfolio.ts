@@ -1,5 +1,5 @@
 // Public profile and project copy from max.simakoff.com and /resume/.
-// Circuit layer labels explain the same projects in the Live Systems view.
+// Model callouts explain the same projects in the Live Systems view.
 export type ProjectKind = "hubclaw" | "dashboard" | "sat" | "polyglot" | "assembly" | "scheduler";
 type SystemLayer = [label: string, description: string];
 
@@ -82,7 +82,7 @@ const projects: ProjectItem[] = [
     year: "2024",
     summary: "A browser-based tool for translating source code between programming languages.",
     details: [
-      "Built with Ivan Matviichuk during a 36-hour hackathon. Developers paste code, choose a target language, and review the translated output in their browser."
+      "Built with a teammate during a 36-hour hackathon. Developers paste code, choose a target language, and review the translated output in their browser."
     ],
     tags: ["JavaScript", "Python", "Code translation"],
     link: { label: "View on Devpost", href: "https://devpost.com/software/polyglot-q3lkfp" },
@@ -107,7 +107,7 @@ const projects: ProjectItem[] = [
     layers: [
       ["x86", "Run data movement, arithmetic, and comparison instructions."],
       ["Execution", "The program counter tracks each step of execution."],
-      ["Memory", "The interpreter validates memory accesses and simulates a stack."]
+      ["Input", "The interpreter reads x86-like instructions that operate on registers, memory, and a stack."]
     ]
   },
   {
@@ -267,7 +267,7 @@ const tools = [
 export const portfolioContent = {
   meta: {
     title: "Maxim Simakoff | Engineering Portfolio",
-    description: "Explore Maxim Simakoff’s engineering portfolio, including AI research tools for investment teams, investor dashboards, and adaptive SAT preparation software.",
+    description: "Maxim Simakoff is a software engineer building AI systems at Tribe Capital. Available for select contracts.",
     url: "https://max.simakoff.com/"
   },
   nav: [
@@ -282,10 +282,10 @@ export const portfolioContent = {
     location: "Massachusetts",
     linkedin: "https://www.linkedin.com/in/maxim-simakoff/",
     github: "https://github.com/maximsimakoff",
-    description: "AI Engineer (internship) at Tribe Capital and Forward Deployed Engineer (contract) at SmartStart Education"
+    description: "Software engineer at Tribe Capital. Open to select contract work."
   },
-  hero: { description: "I build AI systems at Tribe Capital and software for educators at SmartStart Education." },
-  about: "I started tutoring math long before I wrote software for classrooms. Today I study computer science at UMass Amherst and build tools for educators and investment teams.",
+  hero: { description: "Building AI systems at Tribe Capital. Open to select contract work." },
+  about: "I study computer science at UMass Amherst. My work ranges from simulating processors in C to building research tools for venture capital.",
   education: {
     school: "University of Massachusetts Amherst",
     degree: "Bachelor’s degree",
@@ -294,8 +294,8 @@ export const portfolioContent = {
     gpa: "3.9"
   },
   resume: {
-    intro: "AI Engineer at Tribe Capital and Forward Deployed Engineer at SmartStart Education. I build research tools for investors and software for education teams.",
-    description: "Maxim Simakoff’s résumé covers his engineering work at Tribe Capital and SmartStart Education, selected projects, and computer science studies at UMass Amherst."
+    intro: "AI engineer at Tribe Capital with contract experience in full-stack development and automation.",
+    description: "Maxim Simakoff’s software engineering résumé includes his AI work at Tribe Capital, contract projects, and computer science studies at UMass Amherst."
   },
   languages: [
     { label: "English", level: "Native or bilingual" },

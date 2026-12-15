@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ProjectKind } from "@/content/portfolio";
+import { buildModel } from "./project-models";
 import { makeBoard } from "./circuit-layout";
 import { buildParts } from "./circuit-parts";
 import { buildSubstrate } from "./circuit-substrate";
@@ -75,6 +76,7 @@ export function createCircuit(
   const links = makeInterconnects();
   stage.add(links.group);
   let layers: ReturnType<typeof buildLayer>[] = [];
+  let model: ReturnType<typeof buildModel> | null = null;
   let config: ViewOptions;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const pointer = new THREE.Vector2();
@@ -103,6 +105,43 @@ export function createCircuit(
     }
   }
 
+  function poseModel(time: number, selected: number | null, ease: (speed: number) => number) {
+    if (!model) return;
+    model.animate(time);
+    model.parts.forEach((part, i) => {
+      const { group, spread, center, radius } = part;
+      part.hover = lerp(part.hover, Number(hovered === i && !drag), ease(12));
+      part.focus = lerp(part.focus, Number(selected === i), ease(8));
+      const other = Math.max(0, focus - part.focus);
+      const scale = lerp(1 + .04 * part.hover, Math.min(2.1, 202 / radius), part.focus);
+      group.visible = other < .985;
+      group.scale.setScalar(scale * (1 - other));
+      // Scale around each part's own centre, then bring the inspected part to the origin.
+      group.position.copy(center).multiplyScalar(1 - group.scale.x - part.focus);
+      group.position.addScaledVector(spread, (packed + (1-opening)**3) * (1-focus));
+      group.position.y += part.hover * 4 * (1-focus);
+    });
+  }
+
+  // Fit the rotated silhouette before applying manual zoom. The circular scheduler
+  // already fits at every angle, so its empty bounding-box corners can be ignored.
+  function fitModel(scale: number, sin: number, cos: number) {
+    if (!model || config.project === "scheduler") return scale;
+    stage.updateMatrix();
+    const halfHeight = 229 - focus * 34;
+    for (const { group, corners } of model.parts) {
+      if (!group.visible) continue;
+      group.updateMatrix();
+      for (const point of corners) {
+        corner.copy(point).applyMatrix4(group.matrix).applyMatrix4(stage.matrix);
+        const { x,y,z } = corner;
+        const perspective = (distance - y*sin - z*cos) / distance;
+        scale = Math.min(scale, 222 * perspective / Math.abs(x), halfHeight * perspective / Math.abs(y*cos - z*sin));
+      }
+    }
+    return scale;
+  }
+
   function draw(timestamp: number) {
     frame = 0;
     if (!visible || disposed || config.paused || document.hidden || !width || !height) return;
@@ -124,18 +163,21 @@ export function createCircuit(
     packed = lerp(packed, Number(config.packed), ease(7));
     focus = lerp(focus, Number(selected !== null), ease(8));
     zoom = lerp(zoom, expanded ? config.zoom : 1, ease(11));
-    const target = .46 + .06 * packed + .34 * focus + elevation + pointer.y * .038;
-    pitch = lerp(pitch, clamp(target, .17, .7 + focus * .67 + packed * .22), ease(drag ? 32 : 8));
+    const target = (model ? model.pitch : .46 + .06 * packed + .34 * focus) + elevation + pointer.y * .038;
+    pitch = lerp(pitch, clamp(target, .17, model ? 1.42 : .7 + focus * .67 + packed * .22), ease(drag ? 32 : 8));
     const sin = Math.sin(pitch), cos = Math.cos(pitch);
     const gap = lerp(42, 162, (1 - packed) * lift);
     const time = still ? 0 : elapsed;
-    stage.rotation.y = -yaw + .65 * (1 - opening) ** 3 + .38 * packed;
+    stage.rotation.y = -yaw + .65 * (1 - opening) ** 3 + (model ? initialYaw - model.yaw : .38 * packed);
     stage.position.y = Math.sin(time * 1.35) * 2.1;
     const viewport = expanded ? Math.min(width / 465, height / 525) : width / 614;
+    poseModel(time, selected, ease);
     const fit = Math.min(.975, 237 / (170 * cos + 209 * sin));
     const fullWidth = width / (450 * viewport);
     const closeup = expanded ? Math.min(1.48, fullWidth, 1.12 / sin) : Math.min(1.055, .92 / sin);
-    const scale = lerp(lerp(fit, expanded ? Math.min(1.21, fullWidth) : 1.015, packed), closeup, focus);
+    const scale = model
+      ? fitModel(lerp(model.scale * (1 - .13 * packed), 1, focus), sin, cos)
+      : lerp(lerp(fit, expanded ? Math.min(1.21, fullWidth) : 1.015, packed), closeup, focus);
     const focal = viewport * scale * distance * zoom;
     camera.fov = 2 * Math.atan(height / (2 * focal)) * 180 / Math.PI;
     camera.position.set(0, distance * sin, distance * cos);
@@ -144,7 +186,7 @@ export function createCircuit(
     const centerY = expanded ? height * .47 : (240 - focus * 34) * viewport;
     camera.setViewOffset(width, height, width/2 - centerX, height/2 - centerY, width, height);
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < layers.length; i++) {
       const layer = layers[i];
       const { group } = layer;
       layer.hover = lerp(layer.hover, Number(hovered === i && !drag), ease(12));
@@ -160,10 +202,10 @@ export function createCircuit(
       layer.signals.update(time, Math.min(1, pulse + .8 * layer.hover + .45 * layer.focus));
     }
 
-    links.group.visible = focus < .03;
+    links.group.visible = !model && focus < .03;
     if (links.group.visible) links.update(layers[0].group.position.y, layers[1].group.position.y, layers[2].group.position.y, time);
     studio.bounce.position.set(32 * Math.sin(.85 * time), 42, 60);
-    studio.bounce.intensity = (1 - focus + layers[1].focus) * (16900 + pulse * 12600 + Math.sin(time * 2) * 1700);
+    studio.bounce.intensity = (model ? .38 : 1 - focus + layers[1].focus) * (16900 + pulse * 12600 + Math.sin(time * 2) * 1700);
     studio.pointer.position.lerp(hoverPoint, ease(18));
     const shine = hovered !== null && !drag ? 4500 : 0;
     studio.pointer.intensity = lerp(studio.pointer.intensity, shine, ease(12));
@@ -172,7 +214,17 @@ export function createCircuit(
 
     if (!expanded) {
       for (let i = 0; i < 3; i++) {
-        if (selected === null || selected === i) route(guides[i], layers[i].group, camera, i);
+        if (selected !== null && selected !== i) continue;
+        if (model) {
+          const { anchor, group } = model.parts[i];
+          corner.copy(anchor).applyMatrix4(group.matrixWorld).project(camera);
+          const x = clamp(Math.round((1 + corner.x) * 307), 8, 459);
+          const y = clamp(Math.round((1 - corner.y) * 260), 8, 505);
+          const end = 95 + 145*i;
+          guides[i].setAttribute("d", `M${x} ${y}H${Math.max(x+5,429)}L477 ${end}H497`);
+        } else {
+          route(guides[i], layers[i].group, camera, i);
+        }
       }
     }
     if (!still) schedule();
@@ -191,6 +243,19 @@ export function createCircuit(
     raycaster.setFromCamera(screen, camera);
     let nearest = Infinity;
     let index: number | null = null;
+    if (model) {
+      model.parts.forEach(({ group }, i) => {
+        if (!group.visible || (config.selected !== null && config.selected !== i)) return;
+        const [hit] = raycaster.intersectObject(group, true);
+        if (hit && hit.distance < nearest) {
+          index = i;
+          nearest = hit.distance;
+          hoverPoint.copy(hit.point);
+          hoverPoint.y += 47;
+        }
+      });
+      return index;
+    }
     for (let i = 0; i < layers.length; i++) {
       const { group, boxes } = layers[i];
       if (!group.visible || (config.selected !== null && config.selected !== i)) continue;
@@ -297,13 +362,17 @@ export function createCircuit(
   function options(next: ViewOptions) {
     if (disposed) return;
     if (next.project !== config?.project) {
-      const incoming = [0,1,2].map((i) => buildLayer(next.project, i));
-      for (const layer of layers) {
+      for (const layer of model?.parts ?? layers) {
         stage.remove(layer.group);
         releaseObjects(layer.group);
       }
-      layers = incoming;
-      for (const layer of layers) stage.add(layer.group);
+      model = next.project === "hubclaw" ? null : buildModel(next.project);
+      layers = model ? [] : [0,1,2].map(i => buildLayer(next.project, i));
+      for (const layer of model?.parts ?? layers) stage.add(layer.group);
+      pitch = model?.pitch ?? .46;
+      yaw = initialYaw;
+      canvas.title = model ? "Drag to rotate · Select a part to inspect" : "Drag to rotate · Select a layer to inspect";
+      canvas.setAttribute("aria-label", `${model ? "3D project model" : "3D circuit boards"}. Drag or use arrow keys to rotate. Press Home to reset.`);
       opening = focus = packed = 0;
       reset();
     }
@@ -342,7 +411,13 @@ export function createCircuit(
   return {
     canvas, options, reset,
     preview(index: number | null) {
-      if (index !== null) hoverPoint.set(50, layers[index].group.position.y + 78, 0);
+      if (index !== null) {
+        if (model) {
+          const { center, group } = model.parts[index];
+          hoverPoint.copy(center).applyMatrix4(group.matrixWorld);
+          hoverPoint.y += 78;
+        } else hoverPoint.set(50, layers[index].group.position.y + 78, 0);
+      }
       hover(index);
     },
     dispose() {
