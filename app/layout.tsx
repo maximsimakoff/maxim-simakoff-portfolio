@@ -7,6 +7,8 @@ import { portfolioContent } from "@/content/portfolio";
 import { getSharingMetadata } from "@/lib/sharing-metadata";
 
 const { person, meta } = portfolioContent;
+const basePath = process.env.NEXT_PUBLIC_PORTFOLIO_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
   title: {
     default: meta.title,
@@ -15,7 +17,11 @@ export const metadata: Metadata = {
   description: meta.description,
   ...getSharingMetadata("/", meta.title, meta.description),
   icons: {
-    icon: [{ url: `${process.env.NEXT_PUBLIC_PORTFOLIO_BASE_PATH ?? ""}/favicon.svg`, type: "image/svg+xml" }]
+    icon: [
+      { url: `${basePath}/favicon.ico`, sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: `${basePath}/favicon.svg?v=2`, sizes: "any", type: "image/svg+xml" }
+    ],
+    apple: { url: `${basePath}/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }
   }
 };
 
